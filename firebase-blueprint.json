@@ -1,0 +1,58 @@
+{
+  "entities": {
+    "Drug": {
+      "title": "Drug",
+      "description": "A prescribed medication",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "dosage": { "type": "string" },
+        "frequency": { "type": "string" },
+        "duration": { "type": "string" },
+        "estimatedCost": { "type": "number" }
+      },
+      "required": ["name", "dosage"]
+    },
+    "LabTest": {
+      "title": "LabTest",
+      "description": "A laboratory investigation",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "estimatedCost": { "type": "number" }
+      },
+      "required": ["name"]
+    },
+    "ClinicalRecord": {
+      "title": "ClinicalRecord",
+      "description": "A complete clinical encounter record",
+      "type": "object",
+      "properties": {
+        "patientName": { "type": "string" },
+        "observations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "clinicalSummary": { "type": "string" },
+        "drugs": {
+          "type": "array",
+          "items": { "$ref": "Drug" }
+        },
+        "lab_tests": {
+          "type": "array",
+          "items": { "$ref": "LabTest" }
+        },
+        "totalBill": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "authorId": { "type": "string" }
+      },
+      "required": ["patientName", "clinicalSummary", "totalBill", "createdAt", "authorId"]
+    }
+  },
+  "firestore": {
+    "/clinical_records/{recordId}": {
+      "schema": "ClinicalRecord",
+      "description": "Store clinical records indexed by record ID"
+    }
+  }
+}

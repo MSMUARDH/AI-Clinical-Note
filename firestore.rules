@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Path Variable Hardening helper
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(data) {
+      return isSignedIn() && data.authorId == request.auth.uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 2. Validation Blueprints (Anti-Update-Gap)
+    function isValidClinicalRecord(data) {
+      return data.keys().hasAll(['patientName', 'observations', 'clinicalSummary', 'drugs', 'lab_tests', 'totalBill', 'authorId', 'createdAt'])
+        && data.patientName is string && data.patientName.size() <= 200
+        && data.clinicalSummary is string && data.clinicalSummary.size() <= 5000
+        && data.observations is list
+        && data.drugs is list
+        && data.lab_tests is list
+        && data.totalBill is number
+        && data.authorId == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    match /clinical_records/{recordId} {
+      allow create: if isSignedIn() 
+        && isValidId(recordId) 
+        && isValidClinicalRecord(incoming());
+      
+      // 8. Secure List Queries (The "Query Enforcer")
+      allow list: if isSignedIn() && resource.data.authorId == request.auth.uid;
+      
+      allow get: if isSignedIn() && isOwner(resource.data);
+
+      allow update: if false; // For now, records are immutable after entry
+      allow delete: if false; // Audit logs should generally be preserved
+    }
+  }
+}

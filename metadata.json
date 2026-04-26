@@ -1,0 +1,6 @@
+{
+  "name": "ABC Health Clinic Unified Notes",
+  "description": "An AI-powered unified clinical documentation and billing system with voice-to-text input, automatic data extraction, and printable prescriptions.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["AI_POWERED_NLP", "CLINICAL_DOCUMENTATION", "AUTOMATED_BILLING"]
+}
